@@ -1,0 +1,5 @@
+bin/
+obj/
+*.dacpac
+informe.xml
+cambios.sql

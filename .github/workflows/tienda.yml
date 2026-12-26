@@ -1,0 +1,62 @@
+name: Tienda CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Compilar el proyecto
+        run: dotnet build TiendaC12.sqlproj -o salida
+      - name: Guardar el dacpac
+        uses: actions/upload-artifact@v7
+        with:
+          name: dacpac
+          path: salida/TiendaC12.dacpac
+
+  probar:
+    needs: compilar
+    runs-on: ubuntu-latest
+    env:
+      SA_PASSWORD: ${{ secrets.SA_PASSWORD }}
+    services:
+      sql:
+        image: mcr.microsoft.com/mssql/server:2025-latest
+        env:
+          ACCEPT_EULA: 'Y'
+          MSSQL_SA_PASSWORD: ${{ secrets.SA_PASSWORD }}
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P $MSSQL_SA_PASSWORD -C -Q 'SELECT 1'"
+          --health-interval 10s
+          --health-retries 12
+          --health-start-period 20s
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Descargar el dacpac
+        uses: actions/download-artifact@v8
+        with:
+          name: dacpac
+      - name: Instalar SqlPackage
+        run: dotnet tool install -g Microsoft.SqlPackage
+      - name: Publicar en la base de pruebas
+        run: >-
+          sqlpackage /Action:Publish /SourceFile:TiendaC12.dacpac
+          "/TargetConnectionString:Server=localhost;Database=TiendaPruebas;User Id=sa;Password=$SA_PASSWORD;TrustServerCertificate=True"
+      - name: Ejecutar las pruebas
+        run: >-
+          docker exec -i ${{ job.services.sql.id }}
+          /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -C -b
+          -d TiendaPruebas -i /dev/stdin < Pruebas/pruebas.sql

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build">
+  <Sdk Name="Microsoft.Build.Sql" Version="2.4.0" />
+  <PropertyGroup>
+    <Name>TiendaC12</Name>
+    <DSP>Microsoft.Data.Tools.Schema.Sql.Sql170DatabaseSchemaProvider</DSP>
+    <ModelCollation>1033, CI</ModelCollation>
+    <ProjectGuid>F5BBABC6-16B0-4DCB-BEA1-1A54BC859138</ProjectGuid>
+  </PropertyGroup>
+  <ItemGroup>
+  <Build Remove="Pruebas\**" />
+  <None Include="Pruebas\**" />
+</ItemGroup>
+</Project>
