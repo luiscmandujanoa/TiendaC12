@@ -5,8 +5,8 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    IF @Total <= 0
-        THROW 50001, 'El total debe ser mayor que cero', 1;
+    -- IF @Total <= 0
+    --     THROW 50001, 'El total debe ser mayor que cero', 1;
 
     INSERT INTO dbo.Pedidos (IdCliente, Total) VALUES (@IdCliente, @Total);
 
